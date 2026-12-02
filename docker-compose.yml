@@ -1,0 +1,39 @@
+services:
+  amber-x:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: amber-x:latest
+    container_name: amber-x
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    environment:
+      PORT: 3000
+      SQLITE_PATH: /app/data/amber-x.sqlite
+      STORAGE_PATH: /app/storage
+      GALLERY_DL_CONFIG: /app/config/gallery-dl.conf
+      GALLERY_DL_BIN: gallery-dl
+      COOKIES_PATH: /app/config/cookies.txt
+      GALLERY_DL_ARCHIVE: /app/data/gallery-dl-archive.sqlite3
+      X_USERNAME: ${X_USERNAME:-}
+      SYNC_TIMEOUT_MS: ${SYNC_TIMEOUT_MS:-1800000}
+      GALLERY_DL_RETRIES: ${GALLERY_DL_RETRIES:-4}
+      GALLERY_DL_HTTP_TIMEOUT: ${GALLERY_DL_HTTP_TIMEOUT:-45}
+      GALLERY_DL_SLEEP_REQUEST: ${GALLERY_DL_SLEEP_REQUEST:-3.0-7.0}
+      GALLERY_DL_SLEEP: ${GALLERY_DL_SLEEP:-1.0-2.5}
+      GALLERY_DL_ABORT_SKIPS: ${GALLERY_DL_ABORT_SKIPS:-50}
+      GALLERY_DL_MAX_ITEMS: ${GALLERY_DL_MAX_ITEMS:-0}
+      GALLERY_DL_BATCH_SIZE: ${GALLERY_DL_BATCH_SIZE:-20}
+      GALLERY_DL_ABORT_ON_RATE_LIMIT: ${GALLERY_DL_ABORT_ON_RATE_LIMIT:-true}
+      SYNC_TARGET_DELAY_MIN_MS: ${SYNC_TARGET_DELAY_MIN_MS:-8000}
+      SYNC_TARGET_DELAY_MAX_MS: ${SYNC_TARGET_DELAY_MAX_MS:-20000}
+      BACKUP_KEEP_SNAPSHOTS: ${BACKUP_KEEP_SNAPSHOTS:-2}
+      BACKUP_MAX_BYTES: ${BACKUP_MAX_BYTES:-21474836480}
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - ./data:/app/data
+      - ./storage:/app/storage
+      - ./config:/app/config
+    security_opt:
+      - no-new-privileges:true

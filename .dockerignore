@@ -1,0 +1,15 @@
+node_modules
+**/node_modules
+**/dist
+.pnpm-store
+.npm-cache
+.tools
+.tmp
+data
+storage
+config/cookies.txt
+.env
+.git
+*.tsbuildinfo
+*.log
+*.tar.gz

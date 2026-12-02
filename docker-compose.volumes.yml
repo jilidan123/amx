@@ -1,0 +1,10 @@
+services:
+  amber-x:
+    volumes:
+      - amberx-data:/app/data
+      - amberx-storage:/app/storage
+      - ./config:/app/config
+
+volumes:
+  amberx-data:
+  amberx-storage:

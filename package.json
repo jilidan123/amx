@@ -1,0 +1,24 @@
+{
+  "name": "amber-x",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "setup": "node .tools/node_modules/pnpm/bin/pnpm.cjs install",
+    "build": "pnpm -r build",
+    "dev": "pnpm --filter @amber-x/shared build && pnpm -r --parallel dev",
+    "dev:server": "pnpm --filter @amber-x/shared build && pnpm --filter @amber-x/server dev",
+    "dev:web": "pnpm --filter @amber-x/shared build && pnpm --filter @amber-x/web dev",
+    "start": "pnpm --filter @amber-x/server start",
+    "typecheck": "pnpm -r typecheck",
+    "clean": "pnpm -r exec rm -rf dist node_modules/.vite",
+    "setup:gallery-dl": "node scripts/install-gallery-dl.mjs"
+  },
+  "devDependencies": {
+    "pnpm": "10.34.9",
+    "typescript": "^5.9.3"
+  }
+}

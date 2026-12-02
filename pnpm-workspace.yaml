@@ -1,0 +1,10 @@
+packages:
+  - 'packages/*'
+
+nodeLinker: hoisted
+storeDir: .pnpm-store
+
+onlyBuiltDependencies:
+  - esbuild
+  - '@tailwindcss/oxide'
+  - '@parcel/watcher'
