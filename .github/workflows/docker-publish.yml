@@ -1,0 +1,92 @@
+name: docker-publish
+
+# 推送 v1.2.3 这样的 tag 时发布该版本；合到 main 时发布 latest（带 sha 标签便于回滚）。
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+    branches:
+      - main
+    paths:
+      - 'packages/**'
+      - 'config/**'
+      - 'docker/**'
+      - 'Dockerfile'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/docker-publish.yml'
+  workflow_dispatch:
+
+env:
+  APP_NAME: amber-x
+
+jobs:
+  publish:
+    name: build & push (amd64 + arm64)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: QEMU（arm64 交叉构建）
+        uses: docker/setup-qemu-action@v3
+
+      - name: Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # Docker Hub 是可选项：配了仓库变量 DOCKERHUB_USERNAME + 密钥 DOCKERHUB_TOKEN 才推送。
+      # 没配就只推 GHCR（ghcr.io/<owner>/<repo>），Unraid 一样能拉。
+      - name: 计算要推送的镜像名
+        id: images
+        run: |
+          set -euo pipefail
+          names="ghcr.io/${GITHUB_REPOSITORY,,}"
+          hub="false"
+          if [ -n "${{ vars.DOCKERHUB_USERNAME }}" ]; then
+            names="${names}"$'\n'"${{ vars.DOCKERHUB_USERNAME }}/${APP_NAME}"
+            hub="true"
+          fi
+          printf 'images=%s\n' "${names}" >> "$GITHUB_OUTPUT"
+          printf 'has_dockerhub=%s\n' "${hub}" >> "$GITHUB_OUTPUT"
+
+      - name: 登录 GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 登录 Docker Hub
+        if: steps.images.outputs.has_dockerhub == 'true'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: 生成标签
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.images.outputs.images }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,format=short
+
+      - name: 构建并推送
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: true
+          sbom: true
